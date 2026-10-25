@@ -285,6 +285,7 @@ def load_yaml(path, force_mini=False):
 # ─────────────────────────────────────────────────────────────
 # 스키마 — 기본값(default.yaml)과 레포 workflow.yaml 이 같은 형식이다.
 #
+#   choosable: ask | auto            # 모드를 고르는 방식. ask 사용자에게 묻는다(기본), auto AI 가 요청을 보고 고른다
 #   workflows:                       # 모드. 여럿 둘 수 있다
 #     <모드>: {label, stages: [단계, ...], choosable: {<단계>: ask|auto|all}}   # choosable 은 이 모드에서만 덮어쓴다
 #   stages:
@@ -303,9 +304,10 @@ def load_yaml(path, force_mini=False):
 # 마지막 단계의 run 까지 통과하면 작업이 끝난다. 그 전에는 Stop 에서 멈출 수 없다.
 # ─────────────────────────────────────────────────────────────
 
-ROOT_KEYS = {'version', 'workflows', 'stages'}
+ROOT_KEYS = {'version', 'choosable', 'workflows', 'stages'}
 STAGE_KEYS = {'prompt', 'prompt_file', 'run', 'items', 'choosable'}
 CHOOSE = ('ask', 'auto', 'all')
+CHOOSE_WORKFLOW = ('ask', 'auto')   # 모드는 하나만 고르므로 all 이 없다
 ITEM_KEYS = {'label', 'prompt', 'prompt_file', 'run'}
 ID_RE = re.compile(r'^[A-Za-z0-9_-]+$')
 
@@ -364,16 +366,18 @@ def _with_dir(where, body, d):
 
 
 def merge(base, base_dir, ov, ov_dir):
-    out = {'workflows': {}, 'stages': {}}
+    out = {'choosable': None, 'workflows': {}, 'stages': {}}
     for raw, d, who in ((base, base_dir, '기본값'), (ov, ov_dir, 'workflow.yaml')):
         raw = _map(who, raw)
         unknown = set(raw) - ROOT_KEYS
         if unknown:
-            _err(who, '알 수 없는 최상위 키: %s (가능: workflows, stages) — 옛 형식이면 `bouncer init` 으로 변환한다'
+            _err(who, '알 수 없는 최상위 키: %s (가능: choosable, workflows, stages) — 옛 형식이면 `bouncer init` 으로 변환한다'
                  % ', '.join(sorted(unknown)))
         # 모드 이름은 사용자가 정한다. 레포가 workflows 를 적으면 기본 모드 목록을 통째로 대신한다.
         if raw.get('workflows') is not None:
             out['workflows'] = dict(_map('workflows', raw['workflows']))
+        if raw.get('choosable') is not None:
+            out['choosable'] = raw['choosable']
         for name, body in _map('stages', raw.get('stages')).items():
             body = _with_dir('stages.%s' % name, body, d)
             st = out['stages'].setdefault(name, {})
@@ -437,7 +441,9 @@ def compile_config(raw, sources):
                 _err(where + '.choosable.' + s, '%s 중 하나여야 한다' % ' / '.join(CHOOSE))
         workflows[wname] = {'label': str(body.get('label') or ' → '.join(chain)), 'stages': chain,
                             'choosable': {s: over.get(s, stages[s]['choosable']) for s in chain}}
-    return {'version': 1, 'workflows': workflows, 'stages': stages}
+    if raw.get('choosable') not in (None,) + CHOOSE_WORKFLOW:
+        _err('choosable', '모드를 고르는 방식은 %s 중 하나여야 한다 (모드는 하나만 고르므로 all 은 없다)' % ' / '.join(CHOOSE_WORKFLOW))
+    return {'version': 1, 'choosable': raw.get('choosable') or 'ask', 'workflows': workflows, 'stages': stages}
 
 
 def find_base(engine_dir):

@@ -2,11 +2,14 @@
 # 레포 .claude/ai-bouncer/workflow.yaml 은 같은 형식이다. workflows 를 적으면 아래 모드 목록을 통째로 대신하고,
 # stages 는 이름 단위로 교체하거나 추가한다.
 #
+#   choosable          = 모드를 고르는 방식. ask 사용자에게 묻는다(기본) / auto AI 가 요청을 보고 고른다
 #   workflows.<모드>   = 단계 순서. 마지막 단계까지 끝나야 Stop 에서 멈출 수 있다
 #   stages.<단계>      = prompt(할 일, md 파일 가능) + run(통과 조건, 전부 exit 0 이면 다음 단계)
 #                        검사는 prompt 에서 모델이 `bouncer record` 로 돌리고, run 은 `bouncer passed` 로 결과만 본다
 #   items + choosable  = 세부 항목과 고르는 방식. ask 사용자에게 묻는다 / auto AI 가 고른다 / all 전부(기본)
 # 스키마: docs/SCHEMA.md
+
+choosable: ask
 
 workflows:
   plan:

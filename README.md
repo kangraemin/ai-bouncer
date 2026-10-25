@@ -31,6 +31,7 @@
 - items가 없는 단계를 고르게 하면, 그 단계를 할지 말지를 고른다.
 - 아무것도 고르지 않은 단계는 건너뛴다.
 - 모드마다 방식을 덮어쓸 수 있다. 같은 verify를 simple에선 묻고, supersimple에선 AI가 고르게 할 수 있다.
+- 모드 자체를 고르는 방식은 최상위 `choosable`이다. `ask`(기본)면 사용자에게 묻고, `auto`면 AI가 고른다.
 
 <br>
 
@@ -71,6 +72,8 @@ curl -fsSL https://raw.githubusercontent.com/kangraemin/ai-bouncer/main/get.sh |
 ## 설정 (`.claude/ai-bouncer/workflow.yaml`)
 
 ```yaml
+choosable: ask                     # 모드를 고르는 방식. ask = 사용자에게 묻는다(기본), auto = AI 가 요청을 보고 고른다
+
 workflows:                         # 모드. 이름·개수는 마음대로 정한다
   plan:
     label: 계획을 세우고 승인받은 뒤 구현
@@ -114,8 +117,8 @@ stages:
 
 ```
 /dev-bounce
-  └ bouncer scan            모드 목록과 고를 항목(CHOICE)
-  └ (ask 항목은 사용자에게 묻고, auto 항목은 AI가 고른다)
+  └ bouncer scan            모드를 고르는 방식(PICK), 모드 목록, 고를 항목(CHOICE)
+  └ (ask 면 사용자에게 묻고, auto 면 AI가 고른다 — 모드도 항목도 같다)
   └ bouncer start <모드> <slug> --pick verify=test,review
        → 첫 단계 prompt 주입
   …작업…

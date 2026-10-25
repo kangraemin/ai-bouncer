@@ -13,6 +13,11 @@ printf '# 비어 있음\n' | w
 O="$(C)" && [ "$(jq -r '.workflows|keys|join(",")' <<<"$O")" = "plan,simple" ] && ok "빈 레포 설정 = 기본값 그대로" || no "빈 설정"
 [ "$(jq -r '.stages.verify.choosable' <<<"$O")" = ask ] && ok "기본 verify 는 ask" || no "기본 verify"
 [ "$(jq -r '.workflows.plan.choosable.verify' <<<"$O")" = ask ] && ok "모드에 단계 방식이 풀려 들어간다" || no "모드 방식"
+[ "$(jq -r '.choosable' <<<"$O")" = ask ] && ok "모드 고르는 방식 기본은 ask" || no "모드 방식 기본"
+printf 'choosable: auto\n' | w
+[ "$(C | jq -r '.choosable')" = auto ] && ok "최상위 choosable: auto 로 모드를 AI 가 고른다" || no "모드 auto"
+printf 'choosable: all\n' | w
+C 2>&1 >/dev/null | grep -q 'all 은 없다' && ok "모드 고르는 방식에 all 은 거부" || no "모드 all 거부"
 
 w <<'Y'
 workflows:

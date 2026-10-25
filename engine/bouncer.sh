@@ -53,6 +53,7 @@ choices_of() {
 # 스킬이 제일 먼저, 한 번만 호출한다.
 #   STATE    MINE <dir> <모드> <단계>        이 세션이 이어서 할 작업. 출력 맨 끝에 현재 단계 지시가 붙는다
 #   STATE    NONE
+#   PICK     <방식>                         모드를 고르는 방식. ask = 사용자에게 묻는다, auto = AI 가 요청을 보고 고른다
 #   WORKFLOW <이름> <label>                 모드 선택지
 #   CHOICE   <모드> <단계> <id> <방식> <label>  시작 전에 골라야 할 항목. 방식 ask = 사용자에게 묻는다, auto = AI 가 고른다
 #   ERROR    <메시지>
@@ -79,7 +80,7 @@ cmd_scan() {
     printf 'ERROR\t컴파일 결과가 손상됐다: %s — `bouncer check` 로 workflow.yaml을 확인하라.\n' "$COMPILED"
     return 0
   fi
-  jq -r '.workflows | to_entries[] | "WORKFLOW\t\(.key)\t\(.value.label)"' "$COMPILED"
+  jq -r '"PICK\t\(.choosable // "ask")", (.workflows | to_entries[] | "WORKFLOW\t\(.key)\t\(.value.label)")' "$COMPILED"
   for wf in $(jq -r '.workflows | keys[]' "$COMPILED"); do
     choices_of "$wf" | sed "s/^/CHOICE	$wf	/"
   done

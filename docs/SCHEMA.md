@@ -5,6 +5,8 @@
 레포 설정은 기본값 위에 덧붙는다.
 
 ```yaml
+choosable: ask | auto               # 선택. 모드를 고르는 방식. 기본 ask
+
 workflows:
   <모드>:
     label: 설명                     # 선택. 모드를 고를 때 보인다
@@ -24,7 +26,7 @@ stages:
 ```
 
 키는 이것뿐이다. 모르는 키는 컴파일 오류다. 오타로 규칙이 조용히 사라지지 않게 하려는 것이다.
-- 최상위에 쓸 수 있는 키는 `version`, `workflows`, `stages`다. `version`은 허용만 하고 무시한다.
+- 최상위에 쓸 수 있는 키는 `version`, `choosable`, `workflows`, `stages`다. `version`은 허용만 하고 무시한다.
 - 단계에 쓸 수 있는 키는 `prompt`, `prompt_file`, `run`, `items`, `choosable`이다.
 - 항목에 쓸 수 있는 키는 `label`, `prompt`, `prompt_file`, `run`이다.
 
@@ -33,6 +35,10 @@ stages:
 ### 모드와 단계
 
 - 모드를 고르면 그 모드의 `stages`를 순서대로 지난다.
+- 모드를 누가 고를지는 최상위 `choosable`로 정한다.
+  - `ask`(기본): 사용자에게 묻는다.
+  - `auto`: AI가 요청을 보고 고르고 한 줄로 알린다.
+  - 모드는 하나만 고르므로 `all`은 쓸 수 없다.
 - 마지막 단계의 run까지 통과해야 작업이 끝난다. 그 전에는 Stop hook이 멈추지 못하게 막는다.
 
 ### prompt — 역할
@@ -99,6 +105,7 @@ stages:
 
 | 키 | 규칙 |
 |---|---|
+| `choosable` (최상위) | 레포가 적으면 기본값을 대신한다 |
 | `workflows` | 레포가 적으면 기본 모드 목록을 **통째로** 대신한다. 모드 이름은 레포가 정한다 |
 | `stages.<단계>` | 같은 이름이면 키 단위로 덮고, 새 이름이면 추가한다 |
 | `stages.<단계>.items.<id>` | 같은 id면 교체하고, 새 id면 추가한다 |

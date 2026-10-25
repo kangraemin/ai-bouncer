@@ -66,9 +66,11 @@ cat <<'EOF'
       - plan + simple + quick — quick 은 검증 항목을 AI 가 고른다
       - 기본값 그대로 — 고르면 `bouncer init --defaults` 하고 끝낸다
    ② 검증 항목 (multiSelect) — 위에서 찾은 명령을 항목으로 낸다. 1분 넘게 걸릴 것(e2e 등)은 그렇다고 적는다.
-   ③ 검증 항목을 고르는 방식 (stages.verify.choosable 에 쓴다. 모드마다 다르게 하려면 workflows.<모드>.choosable: {verify: auto})
-      - ask (Recommended) — 작업을 시작할 때마다 사용자에게 묻는다
-      - auto — AI 가 작업 내용을 보고 고른다
+   ③ 고르는 방식 — 모드는 최상위 choosable, 검증 항목은 stages.verify.choosable 에 쓴다 (값은 ask / auto)
+      - 모드도 검증 항목도 묻는다 (Recommended) — 작업을 시작할 때마다 사용자가 고른다
+      - 모드는 AI 가, 검증 항목은 묻는다 — choosable: auto
+      - 둘 다 AI 가 고른다 — choosable: auto, stages.verify.choosable: auto
+      검증 항목을 모드마다 다르게 하려면 workflows.<모드>.choosable: {verify: auto}
    ④ 마무리
       - 커밋하고 push (Recommended) / 커밋만 / 마무리 단계 없음
 2. 답이 애매하거나 사용자가 덧붙이면 이어서 묻는다. 정할 것이 다 정해질 때까지 주고받는다.
