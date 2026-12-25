@@ -68,5 +68,8 @@ b1 start r127 e127 >/dev/null; O="$(stop)"; b1 cancel >/dev/null
 reason "$O" | grep -q '명령을 찾을 수 없다' && ok "exit 127 = 명령 없음" || no "127" "$O"
 b1 start r124 e124 >/dev/null; O="$(BOUNCER_RUN_BUDGET=1 stop)"; b1 cancel >/dev/null
 reason "$O" | grep -q '시간 초과' && ok "시간 초과 = 124" || no "124" "$O"
+# 안내 문구의 백틱이 명령 치환으로 실행되면 글자가 사라진다
+reason "$O" | grep -qF '`bouncer record <이름> <명령>`' && reason "$O" | grep -qF '`bouncer passed <이름>`' \
+  && ok "시간 초과 안내의 명령은 글자 그대로" || no "124 안내" "$O"
 
 cleanup; finish

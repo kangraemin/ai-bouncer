@@ -121,7 +121,7 @@ while IFS= read -r CMD; do
   [ "$RC" -eq 0 ] && continue
   case "$RC" in
     2)   WHY="아직 통과하지 못했다" ;;
-    124) WHY="시간 초과 (${BOUNCER_RUN_BUDGET:-1700}초 안에 안 끝났다 — 검사는 prompt 에서 `bouncer record <이름> <명령>` 으로 직접 돌리고, run 에는 `bouncer passed <이름>` 만 둬라)" ;;
+    124) WHY="시간 초과 (${BOUNCER_RUN_BUDGET:-1700}초 안에 안 끝났다 — 검사는 prompt 에서 \`bouncer record <이름> <명령>\` 으로 직접 돌리고, run 에는 \`bouncer passed <이름>\` 만 둬라)" ;;
     127) WHY="명령을 찾을 수 없다 — 경로·의존성을 확인하라" ;;
     *)   WHY="검사가 실패했다" ;;
   esac
